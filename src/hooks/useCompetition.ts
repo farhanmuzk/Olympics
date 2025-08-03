@@ -1,12 +1,12 @@
 // hooks/useCompetition.ts
 import { useReadContract, useReadContracts } from 'wagmi'
-import { CONTRACTS, COMPETITION_ABI, MULTIPLE_COMPETITION_ABI } from '@/libs/contracts'
+import { CONTRACTS, PVP_COMPETITION_ABI, MULTIPLE_COMPETITION_ABI } from '@/libs/contracts'
 
-// Hook untuk mendapatkan data competition tunggal
+// Hook untuk mendapatkan data competition tunggal (PvP)
 export function useCompetitionData(competitionId: number | bigint) {
   return useReadContract({
-    address: CONTRACTS.COMPETITION,
-    abi: COMPETITION_ABI,
+    address: CONTRACTS.PVP_MATCH.COMPETITION,
+    abi: PVP_COMPETITION_ABI,
     functionName: 'competitions',
     args: [BigInt(competitionId)],
     query: {
@@ -19,7 +19,7 @@ export function useCompetitionData(competitionId: number | bigint) {
 // Hook untuk mendapatkan multiple competition data
 export function useMultipleCompetitionData(competitionId: number | bigint) {
   return useReadContract({
-    address: CONTRACTS.MULTIPLE_COMPETITION,
+    address: CONTRACTS.MULTIPLE_COMPETITION.COMPETITION,
     abi: MULTIPLE_COMPETITION_ABI,
     functionName: 'competitions',
     args: [BigInt(competitionId)],
@@ -30,11 +30,11 @@ export function useMultipleCompetitionData(competitionId: number | bigint) {
   })
 }
 
-// Hook untuk mendapatkan competition counter
+// Hook untuk mendapatkan competition counter (PvP)
 export function useCompetitionCounter() {
   return useReadContract({
-    address: CONTRACTS.COMPETITION,
-    abi: COMPETITION_ABI,
+    address: CONTRACTS.PVP_MATCH.COMPETITION,
+    abi: PVP_COMPETITION_ABI,
     functionName: 'competitionCounter',
     query: {
       refetchInterval: 30000, // Refresh setiap 30 detik
@@ -52,8 +52,8 @@ export function useAllCompetitions() {
 
   return useReadContracts({
     contracts: competitionIds.map(id => ({
-      address: CONTRACTS.COMPETITION,
-      abi: COMPETITION_ABI,
+      address: CONTRACTS.PVP_MATCH.COMPETITION,
+      abi: PVP_COMPETITION_ABI,
       functionName: 'competitions',
       args: [BigInt(id)],
     })),
@@ -70,25 +70,27 @@ export function useFormattedCompetitionData(competitionId: number | bigint) {
 
   const formattedData = data ? {
     id: competitionId,
-    creator: data.params.creator,
-    opponent: data.params.opponent,
-    tokenA: data.params.tokenA,
-    tokenB: data.params.tokenB,
-    betAmount: data.params.betAmount,
-    duration: data.params.duration,
-    creatorPosition: data.params.creatorPosition,
-    opponentPosition: data.params.opponentPosition,
-    createdAt: new Date(Number(data.createdAt) * 1000),
-    endTime: new Date(Number(data.endTime) * 1000),
-    startPriceA: data.startPriceA,
-    startPriceB: data.startPriceB,
-    endPriceA: data.endPriceA,
-    endPriceB: data.endPriceB,
-    winner: data.winner,
-    status: data.status,
-    isActive: data.status === 1,
-    isSettled: data.status === 2,
-    isCancelled: data.status === 3,
+    params: {
+      creator: data[0].creator,
+      opponent: data[0].opponent,
+      tokenA: data[0].tokenA,
+      tokenB: data[0].tokenB,
+      betAmount: data[0].betAmount,
+      duration: data[0].duration,
+      creatorPosition: data[0].creatorPosition,
+      opponentPosition: data[0].opponentPosition,
+    },
+    createdAt: data[1],
+    endTime: data[2],
+    startPriceA: data[3],
+    startPriceB: data[4],
+    endPriceA: data[5],
+    endPriceB: data[6],
+    winner: data[7],
+    status: data[8],
+    isActive: data[8] === 1,
+    isSettled: data[8] === 2,
+    isCancelled: data[8] === 3,
   } : null
 
   return {

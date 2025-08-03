@@ -1,9 +1,9 @@
 // hooks/useUserProfile.ts
 import { useAccount, useBalance, useReadContract, useReadContracts } from 'wagmi';
 import { Address } from 'viem';
-import { 
-  CONTRACTS, 
-  PVP_COMPETITION_ABI, 
+import {
+  CONTRACTS,
+  PVP_COMPETITION_ABI,
   MULTIPLE_COMPETITION_ABI,
   useMockUSDC,
   PvPCompetition,
@@ -16,11 +16,11 @@ import {
 export function useUserProfile() {
   const { address } = useAccount();
   const { data: ethBalance } = useBalance({ address });
-  
+
   // Get USDC balances from both contracts
   const pvpUsdcBalance = useMockUSDC(CONTRACTS.PVP_MATCH.MOCK_USDC);
   const multipleUsdcBalance = useMockUSDC(CONTRACTS.MULTIPLE_COMPETITION.MOCK_USDC);
-  
+
   // Get competition counters to fetch all competitions
   const { data: pvpCompetitionCounter } = useReadContract({
     address: CONTRACTS.PVP_MATCH.COMPETITION,
@@ -99,26 +99,26 @@ export function useUserCreatedCompetitions(userAddress?: Address) {
   // Filter competitions created by user
   const userPvpCompetitions = pvpCompetitions?.filter((comp) => {
     if (comp.status === 'success' && comp.result) {
-      const competition = comp.result as PvPCompetition;
+      const competition = comp.result as unknown as PvPCompetition;
       return competition.params.creator.toLowerCase() === userAddress?.toLowerCase();
     }
     return false;
   }).map((comp, index) => ({
     id: pvpCompetitionIds[pvpCompetitions.indexOf(comp)],
     type: 'pvp' as const,
-    data: comp.result as PvPCompetition,
+    data: comp.result as unknown as PvPCompetition,
   })) || [];
 
   const userMultipleCompetitions = multipleCompetitions?.filter((comp) => {
     if (comp.status === 'success' && comp.result) {
-      const competition = comp.result as MultipleCompetition;
+      const competition = comp.result as unknown as MultipleCompetition;
       return competition.creator.toLowerCase() === userAddress?.toLowerCase();
     }
     return false;
   }).map((comp, index) => ({
     id: multipleCompetitionIds[multipleCompetitions.indexOf(comp)],
     type: 'multiple' as const,
-    data: comp.result as MultipleCompetition,
+    data: comp.result as unknown as MultipleCompetition,
   })) || [];
 
   return {
@@ -157,14 +157,14 @@ export function useUserJoinedCompetitions(userAddress?: Address) {
   // Filter competitions where user is opponent
   const joinedCompetitions = pvpCompetitions?.filter((comp) => {
     if (comp.status === 'success' && comp.result) {
-      const competition = comp.result as PvPCompetition;
+      const competition = comp.result as unknown as PvPCompetition;
       return competition.params.opponent.toLowerCase() === userAddress?.toLowerCase();
     }
     return false;
   }).map((comp, index) => ({
     id: pvpCompetitionIds[pvpCompetitions.indexOf(comp)],
     type: 'pvp' as const,
-    data: comp.result as PvPCompetition,
+    data: comp.result as unknown as PvPCompetition,
   })) || [];
 
   return {
@@ -178,10 +178,10 @@ export function useUserJoinedCompetitions(userAddress?: Address) {
 export function useUserStats(userAddress?: Address) {
   const { pvpCompetitions, multipleCompetitions } = useUserCreatedCompetitions(userAddress);
   const { joinedCompetitions } = useUserJoinedCompetitions(userAddress);
-  
+
   // Combine all competitions user participated in
   const allUserCompetitions = [...pvpCompetitions, ...joinedCompetitions];
-  
+
   // Calculate stats from competitions
   const stats = {
     totalCompetitions: allUserCompetitions.length + multipleCompetitions.length,
@@ -199,11 +199,11 @@ export function useUserStats(userAddress?: Address) {
   allUserCompetitions.forEach(comp => {
     const competition = comp.data;
     stats.totalBetAmount += competition.params.betAmount;
-    
+
     if (competition.status === CompetitionStatus.Active) {
       stats.activeCompetitions++;
     }
-    
+
     if (competition.status === CompetitionStatus.Finished) {
       if (competition.winner.toLowerCase() === userAddress?.toLowerCase()) {
         stats.totalWins++;
@@ -219,11 +219,11 @@ export function useUserStats(userAddress?: Address) {
   multipleCompetitions.forEach(comp => {
     const competition = comp.data;
     stats.totalBetAmount += competition.betAmount;
-    
+
     if (competition.status === CompetitionStatus.Active) {
       stats.activeCompetitions++;
     }
-    
+
     if (competition.status === CompetitionStatus.Finished) {
       if (competition.winner.toLowerCase() === userAddress?.toLowerCase()) {
         stats.totalWins++;
@@ -249,7 +249,7 @@ export function useUserStats(userAddress?: Address) {
 export function useUserRecentMatches(userAddress?: Address, limit = 5) {
   const { pvpCompetitions, multipleCompetitions } = useUserCreatedCompetitions(userAddress);
   const { joinedCompetitions } = useUserJoinedCompetitions(userAddress);
-  
+
   // Combine and sort by creation time
   const allCompetitions = [
     ...pvpCompetitions.map(comp => ({

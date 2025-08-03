@@ -117,7 +117,7 @@ const MOCK_USDC_ABI = [
   }
 ] as const;
 
-const PVP_COMPETITION_ABI = [
+export const PVP_COMPETITION_ABI = [
   {
     "inputs": [],
     "name": "USDC",
@@ -240,7 +240,7 @@ const PVP_COMPETITION_ABI = [
   }
 ] as const;
 
-const MULTIPLE_COMPETITION_ABI = [
+export const MULTIPLE_COMPETITION_ABI = [
   {
     "inputs": [],
     "name": "USDC",

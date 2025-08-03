@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Search, Bell, Settings, User, LogOut } from 'lucide-react';
+import { Search, Bell, Settings, User, LogOut, Sword } from 'lucide-react';
 import Image from 'next/image';
 import WalletConnectButton from '../walletButton';
+import CreateBattleModal from '../CreateBattleModal';
+import { useAccount } from 'wagmi';
+import { Toaster } from 'react-hot-toast';
 
 interface UserData {
     name: string;
@@ -13,46 +16,12 @@ interface UserData {
 }
 
 const NavbarHome = () => {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [userData, setUserData] = useState<UserData | null>(null);
+    const { isConnected, address } = useAccount();
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [showCreateBattle, setShowCreateBattle] = useState(false);
-    const [battleType, setBattleType] = useState<'pvp' | 'group' | null>(null);
-    // Form states
-    const [pvpForm, setPvpForm] = useState({ tokenA: '', duration: '', position: 'bullish', amount: '' });
-    const [groupForm, setGroupForm] = useState({ duration: '', amount: '', maxPlayers: '', token: '', position: 'bullish' });
 
-    // Mock function untuk cek status wallet connection
-    useEffect(() => {
-        // Simulasi pengecekan wallet connection
-        const checkWalletConnection = () => {
-            // Di implementasi nyata, ini akan mengecek status wallet dari context/provider
-            const mockWalletConnected = false; // Ganti dengan logic wallet actual
-            const mockUserData = {
-                name: "John Doe",
-                clan: "Dragon Clan",
-                avatar: "/assets/avatar-placeholder.png",
-                walletAddress: "0x1234...5678"
-            };
-
-            setIsLoggedIn(mockWalletConnected);
-            if (mockWalletConnected) {
-                setUserData(mockUserData);
-            }
-        };
-
-        checkWalletConnection();
-    }, []);
-
-    const handleLogout = () => {
-        setIsLoggedIn(false);
-        setUserData(null);
-        setShowUserMenu(false);
-        // Di sini tambahkan logic untuk disconnect wallet
-    };
-
-    const formatWalletAddress = (address: string) => {
-        return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+    const formatAddress = (addr: string) => {
+        return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
     };
 
     return (
@@ -69,10 +38,11 @@ const NavbarHome = () => {
                 </div>
                 {/* Tombol Create Battle */}
                 <button
-                    className="ml-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-5 py-2 rounded-lg font-semibold shadow hover:from-blue-700 hover:to-purple-700 transition-colors"
-                    onClick={() => { setShowCreateBattle(true); setBattleType(null); }}
+                    className="ml-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-5 py-2 rounded-lg font-semibold shadow hover:from-blue-700 hover:to-purple-700 transition-colors flex items-center gap-2"
+                    onClick={() => setShowCreateBattle(true)}
                 >
-                    + Create Battle
+                    <Sword size={16} />
+                    Create Battle
                 </button>
             </div>
 
@@ -91,7 +61,7 @@ const NavbarHome = () => {
                 </div>
 
                 {/* Login/Wallet/Avatar */}
-                {isLoggedIn && userData ? (
+                {isConnected && address ? (
                     <>
                         {/* Notification and Settings untuk user yang sudah login */}
                         <div className="flex items-center gap-4">
@@ -111,16 +81,14 @@ const NavbarHome = () => {
                                 onClick={() => setShowUserMenu(!showUserMenu)}
                                 className="flex items-center gap-3 bg-black/30 p-2 rounded-lg backdrop-blur-sm hover:bg-black/40 transition-colors duration-200"
                             >
-                                <Image
-                                    src={userData.avatar || "/assets/avatar-placeholder.png"}
-                                    alt="User Avatar"
-                                    className="rounded-full object-cover"
-                                    width={40}
-                                    height={40}
-                                />
+                                <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                                    <span className="text-white text-sm font-bold">
+                                        {address.slice(2, 4).toUpperCase()}
+                                    </span>
+                                </div>
                                 <div className="text-left">
-                                    <p className="font-semibold text-white text-sm">{userData.name}</p>
-                                    <p className="text-xs text-gray-400">{userData.clan}</p>
+                                    <p className="font-semibold text-white text-sm">{formatAddress(address)}</p>
+                                    <p className="text-xs text-gray-400">Connected</p>
                                 </div>
                             </button>
 
@@ -128,14 +96,17 @@ const NavbarHome = () => {
                             {showUserMenu && (
                                 <div className="absolute right-0 top-full mt-2 w-64 bg-black/90 backdrop-blur-lg rounded-lg border border-gray-700 shadow-xl z-20">
                                     <div className="p-4 border-b border-gray-700">
-                                        <p className="text-white font-medium">{userData.name}</p>
-                                        <p className="text-gray-400 text-sm">{userData.clan}</p>
-                                        <p className="text-gray-500 text-xs mt-1">
-                                            {formatWalletAddress(userData.walletAddress)}
+                                        <p className="text-white font-medium">{formatAddress(address)}</p>
+                                        <p className="text-gray-400 text-sm">Wallet Connected</p>
+                                        <p className="text-gray-500 text-xs mt-1 font-mono">
+                                            {address}
                                         </p>
                                     </div>
                                     <div className="p-2">
-                                        <button className="w-full flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-800 rounded-md transition-colors">
+                                        <button
+                                            onClick={() => window.location.href = '/profile'}
+                                            className="w-full flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-800 rounded-md transition-colors"
+                                        >
                                             <User size={16} />
                                             Profile
                                         </button>
@@ -144,11 +115,11 @@ const NavbarHome = () => {
                                             Settings
                                         </button>
                                         <button
-                                            onClick={handleLogout}
+                                            onClick={() => setShowUserMenu(false)}
                                             className="w-full flex items-center gap-3 px-3 py-2 text-red-400 hover:text-red-300 hover:bg-gray-800 rounded-md transition-colors"
                                         >
                                             <LogOut size={16} />
-                                            Disconnect Wallet
+                                            Close Menu
                                         </button>
                                     </div>
                                 </div>
@@ -170,62 +141,24 @@ const NavbarHome = () => {
                 />
             )}
 
-            {showCreateBattle && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                    <div className="bg-[#18181b] rounded-xl shadow-2xl w-full max-w-md p-8 relative animate-fadeIn">
-                        <button
-                            className="absolute top-3 right-3 text-gray-400 hover:text-white text-xl"
-                            onClick={() => setShowCreateBattle(false)}
-                            aria-label="Close"
-                        >
-                            ×
-                        </button>
-                        {!battleType && (
-                            <>
-                                <h2 className="text-2xl font-bold text-white mb-6 text-center">Create Battle Room</h2>
-                                <div className="flex flex-col gap-4">
-                                    <button
-                                        className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-lg transition-colors"
-                                        onClick={() => setBattleType('pvp')}
-                                    >
-                                        PvP Battle (1 vs 1)
-                                    </button>
-                                    <button
-                                        className="w-full py-3 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold text-lg transition-colors"
-                                        onClick={() => setBattleType('group')}
-                                    >
-                                        Group Battle (Multi-player)
-                                    </button>
-                                </div>
-                            </>
-                        )}
-                        {battleType === 'pvp' && (
-                            <form
-                                className="flex flex-col gap-4 mt-2"
-                                onSubmit={e => { e.preventDefault(); /* handle submit here */ }}
-                            >
-                                <h3 className="text-xl font-semibold text-white mb-2">PvP Battle</h3>
-                                <input
-                                    className="bg-zinc-800 text-white rounded px-3 py-2 outline-none"
-                                    placeholder="Token A (e.g. BTC)"
-                                    value={pvpForm.tokenA}
-                                    onChange={e => setPvpForm(f => ({ ...f, tokenA: e.target.value }))}
-                                    required
-                                />
-                                <input
-                                    className="bg-zinc-800 text-white rounded px-3 py-2 outline-none"
-                                    placeholder="Duration (seconds)"
-                                    type="number"
-                                    value={pvpForm.duration}
-                                    onChange={e => setPvpForm(f => ({ ...f, duration: e.target.value }))}
-                                    required
-                                />
+            {/* Create Battle Modal */}
+            <CreateBattleModal
+                isOpen={showCreateBattle}
+                onClose={() => setShowCreateBattle(false)}
+            />
 
-                            </form>
-                        )}
-                    </div>
-                </div>
-            )}
+            {/* Toast Notifications */}
+            <Toaster
+                position="top-right"
+                toastOptions={{
+                    duration: 4000,
+                    style: {
+                        background: '#1F2937',
+                        color: '#F9FAFB',
+                        border: '1px solid #374151',
+                    },
+                }}
+            />
         </header>
         );
     }
