@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import '@rainbow-me/rainbowkit/styles.css';
 
 :root {
   --background: #ffffff;
@@ -19,8 +20,199 @@
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* From Uiverse.io by Spacious74 */
+.button {
+  color: #cd7ffa;
+  padding: 8px;
+  border-radius: 6px;
+  position: relative;
+}
+.border-line {
+  background-color: #d38afd;
+  width: 0px;
+  height: 1px;
+  position: absolute;
+  box-shadow: 0 0 10px #cf81fc;
+  border-radius: 10px;
+  transition: all 0.4s ease;
+}
+.top-line {
+  top: 0;
+}
+.bottom-line {
+  bottom: 0;
+  right: 0;
+}
+.right-line {
+  right: 0;
+  top: 12px;
+  width: 1px;
+  height: 0px;
+}
+.left-line {
+  left: 0;
+  bottom: 12px;
+  width: 1px;
+  height: 0px;
+}
+.button:hover > .top-line {
+  width: 160px;
+}
+.button:hover > .left-line {
+  height: 35px;
+}
+.button:hover > .right-line {
+  height: 35px;
+}
+.button:hover > .bottom-line {
+  width: 160px;
+}
+.button:hover > .dot {
+  background-color: #cd7ffa;
+  box-shadow: 0 0 5px;
+}
+
+.inner1 {
+  padding: 7px 26px;
+  position: relative;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 2px;
+  border: solid 1px;
+  transition: all 0.4s ease;
+  cursor: pointer;
+  border-radius: 9px;
+}
+.inner1:hover {
+  text-shadow: 0 0 4px #cd78ff;
+  box-shadow: inset 0px 0px 6px #cd7ffa;
+}
+.tri {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.tl {
+  border-right: 9px solid transparent;
+  top: -1px;
+  left: -1px;
+}
+.tr {
+  border-left: 9px solid transparent;
+  top: -1px;
+  right: -1px;
+}
+.bl {
+  border-right: 9px solid transparent;
+  bottom: -1px;
+  left: -1px;
+}
+.br {
+  border-left: 9px solid transparent;
+  bottom: -1px;
+  right: -1px;
+}
+.button > .tl {
+  border-top: 13px solid #000;
+  border-right: 13px solid transparent;
+  top: -1px;
+  left: -1px;
+}
+.button > .bl {
+  border-bottom: 13px solid #000000;
+  border-right: 13px solid transparent;
+  bottom: -1px;
+  left: -1px;
+}
+.button > .br {
+  border-bottom: 13px solid #000;
+  border-left: 13px solid transparent;
+  bottom: -1px;
+  right: -1px;
+}
+.button > .tr {
+  border-top: 13px solid #000;
+  border-left: 13px solid transparent;
+  top: -1px;
+  right: -1px;
+}
+
+.dot {
+  width: 2px;
+  height: 10px;
+  position: absolute;
+  background-color: #244e4d;
+  border-radius: 990px;
+  box-shadow: 0 0 4px #000;
+}
+.dl {
+  left: 12%;
+  top: 43%;
+}
+.dr {
+  right: 12%;
+  top: 43%;
+}
+
+
+.circle-sketch-highlight{
+  position:relative;
+  left:0.5em;
+  font-family: Libre Franklin;
+  font-weight: 500;
+  margin-right: 10px;
+}
+.circle-sketch-highlight:before{
+  content:"";
+  z-index:-1;
+  left:-0.5em;
+  top:-0.1em;
+  border-width:2px;
+  border-style:solid;
+  border-color:#ef8c22;
+  position:absolute;
+  border-right-color:transparent;
+  width:100%;
+  height:1em;
+  transform:rotate(2deg);
+  opacity:0.7;
+  border-radius:50%;
+  padding:0.1em 0.25em;
+}
+.circle-sketch-highlight:after{
+  content:"";
+  z-index:-1;
+  left:-0.5em;
+  top:0.1em;
+  padding:0.1em 0.25em;
+  border-width:2px;
+  border-style:solid;
+  border-color:#ef8c22;
+  border-left-color:transparent;
+  border-top-color:transparent;
+  position:absolute;
+  width:100%;
+  height:1em;
+  transform:rotate(-1deg);
+  opacity:0.7;
+  border-radius:50%;
+}
+
+.realistic-marker-highlight{
+  position:relative;
+  margin-left: 15px;
+  width: max-content;
+}
+.realistic-marker-highlight:before{
+  content:"";
+  background-color:#ef8c22;
+  width:180px;
+  height:1.3em;
+  position:absolute;
+  z-index:-1;
+  filter:url(#marker-shape);
+  left:-0.5em;
+  top:-0.05em;
+  padding:0 0.30em;
+  border-radius: .5rem;
 }
